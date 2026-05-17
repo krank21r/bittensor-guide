@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bittensor RTX 4090 Mining Guide | Complete Setup & Optimization</title>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --gradient-1: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            --gradient-2: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
+            animation: bgPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Mobile menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 6rem 2rem 4rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero .highlight {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Section Styles */
+        section {
+            margin: 4rem 0;
+        }
+
+        .section-header {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin: 2rem 0;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+        }
+
+        th {
+            background: var(--bg-hover);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        tr:hover td {
+            background: rgba(14, 165, 233, 0.05);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #161b22;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .code-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .copy-btn {
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        pre {
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e6edf3;
+        }
+
+        code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+        }
+
+        .inline-code {
+            background: var(--bg-hover);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        /* Syntax Highlighting */
+        .comment { color: #8b949e; font-style: italic; }
+        .keyword { color: #ff7b72; }
+        .string { color: #a5d6ff; }
+        .function { color: #d2a8ff; }
+        .variable { color: #ffa657; }
+        .operator { color: #ff7b72; }
+
+        /* Steps */
+        .steps {
+            counter-reset: step;
+        }
+
+        .step {
+            position: relative;
+            padding-left: 4rem;
+            margin-bottom: 3rem;
+        }
+
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.3);
+        }
+
+        .step h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            border-left: 4px solid;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .alert-content h4 {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--warning);
+            color: #fbbf24;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+            color: #f87171;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success);
+            color: #34d399;
+        }
+
+        .alert-info {
+            background: rgba(14, 165, 233, 0.1);
+            border-color: var(--primary);
+            color: #38bdf8;
+        }
+
+        /* Tabs */
+        .tabs {
+            margin: 2rem 0;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--bg-hover);
+            z-index: 1001;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gradient-1);
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        /* GPU Visual */
+        .gpu-showcase {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 3rem;
+            margin: 3rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .gpu-showcase::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            animation: rotate 30s linear infinite;
+        }
+
+        .gpu-visual {
+            font-size: 6rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 0 30px rgba(139, 92, 246, 0.5));
+        }
+
+        .gpu-specs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .spec-item {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .spec-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .spec-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 0.75rem 0;
+            padding-left: 2rem;
+            position: relative;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+
+        .checklist li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: 800;
+            width: 24px;
+            height: 24px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem;
+            margin-top: 6rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .step {
+                padding-left: 3rem;
+            }
+
+            .step::before {
+                width: 2rem;
+                height: 2rem;
+                font-size: 0.9rem;
+            }
+
+            .section-header h2 {
+                font-size: 1.75rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Selection */
+        ::selection {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-hover);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        <base target="_blank">
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <nav>
+        <div class="nav-container">
+            <div class="logo">⚡ Bittensor Guide</div>
+            <ul class="nav-links">
+                <li><a href="#hardware">Hardware</a></li>
+                <li><a href="#setup">Setup</a></li>
+                <li><a href="#subnets">Subnets</a></li>
+                <li><a href="#monitoring">Monitoring</a></li>
+                <li><a href="#optimization">Optimization</a></li>
+            </ul>
+            <button class="mobile-menu-btn">☰</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Complete <span class="highlight">RTX 4090</span> Bittensor Mining Guide</h1>
+            <p>From hardware assembly to optimized mining operations. Master the decentralized AI network with your NVIDIA RTX 4090.</p>
+            <div class="hero-badges">
+                <span class="badge">GPU Mining</span>
+                <span class="badge">24GB VRAM</span>
+                <span class="badge">Ubuntu Linux</span>
+                <span class="badge">TAO Rewards</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Understanding Section -->
+        <section id="understanding">
+            <div class="section-header">
+                <h2><span class="section-icon">🧠</span> Understanding Bittensor Mining</h2>
+                <p>Bittensor is a decentralized AI network where miners contribute computational resources to specialized subnets. Unlike traditional crypto mining, you are competing on AI inference speed and quality.</p>
+            </div>
+
+            <div class="alert alert-info">
+                <span class="alert-icon">💡</span>
+                <div class="alert-content">
+                    <h4>What Makes Bittensor Different?</h4>
+                    <p>Instead of solving hash puzzles, your RTX 4090 performs AI tasks (inference, training, compute) for decentralized validators who score your performance. Higher scores = more TAO rewards.</p>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <h3>🎯 Validator Scoring</h3>
+                    <p>Validators continuously evaluate miners based on:</p>
+                    <ul class="checklist">
+                        <li>Response latency (speed matters)</li>
+                        <li>Output quality and accuracy</li>
+                        <li>Uptime and reliability</li>
+                        <li>Hardware performance consistency</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>💰 Reward Mechanism</h3>
+                    <p>TAO distribution follows a unique incentive model:</p>
+                    <ul class="checklist">
+                        <li>Subnet-specific emission schedules</li>
+                        <li>Competitive ranking systems</li>
+                        <li>Stake-weighted validation</li>
+                        <li>Halving cycles every 10.5M blocks</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hardware Section -->
+        <section id="hardware">
+            <div class="section-header">
+                <h2><span class="section-icon">🖥️</span> Hardware Requirements</h2>
+                <p>Complete specifications for building a professional Bittensor mining rig with RTX 4090.</p>
+            </div>
+
+            <div class="gpu-showcase">
+                <div class="gpu-visual">🎮</div>
+                <h3>NVIDIA GeForce RTX 4090</h3>
+                <p>The flagship consumer GPU optimized for AI inference and high-performance computing</p>
+                <div class="gpu-specs">
+                    <div class="spec-item">
+                        <div class="spec-value">24GB</div>
+                        <div class="spec-label">GDDR6X VRAM</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">450W</div>
+                        <div class="spec-label">TDP Power</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">16384</div>
+                        <div class="spec-label">CUDA Cores</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">2.52GHz</div>
+                        <div class="spec-label">Boost Clock</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Minimum Spec</th>
+                            <th>Recommended Spec</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>GPU</strong></td>
+                            <td>RTX 4090 (24GB)</td>
+                            <td>RTX 4090 (24GB)</td>
+                            <td>Excellent for high-VRAM subnets</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CPU</strong></td>
+                            <td>8 Cores</td>
+                            <td>16+ Cores (Ryzen 9 / i9)</td>
+                            <td>Prevents data feeding bottlenecks</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RAM</strong></td>
+                            <td>32GB DDR4</td>
+                            <td>64GB+ DDR4/DDR5</td>
+                            <td>Some validators need 256GB+</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Storage</strong></td>
+                            <td>1TB NVMe SSD</td>
+                            <td>2TB+ NVMe SSD</td>
+                            <td>Fast I/O critical for model loading</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PSU</strong></td>
+                            <td>850W 80+ Gold</td>
+                            <td>1000W+ 80+ Platinum</td>
+                            <td>Size for 70% load efficiency</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Network</strong></td>
+                            <td>100 Mbps</td>
+                            <td>1 Gbps+</td>
+                            <td>Low latency crucial for scoring</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cooling</strong></td>
+                            <td>Standard</td>
+                            <td>Custom/Liquid</td>
+                            <td>Prevents thermal throttling</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="alert alert-warning">
+                <span class="alert-icon">⚠️</span>
+                <div class="alert-content">
+                    <h4>Important Considerations</h4>
+                    <p>Ensure your motherboard has a PCIe 4.0 x16 slot with sufficient spacing for the 4090's 3-4 slot cooler. Avoid riser cables for the primary GPU to maintain maximum bandwidth.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Optimization -->
+        <section id="optimization">
+            <div class="section-header">
+                <h2><span class="section-icon">🚀</span> Optimization & Earnings Maximization</h2>
+                <p>Advanced strategies to maximize your TAO rewards and operational efficiency.</p>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <h3>⚡ GPU Optimization</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Enable persistence mode</span>
+sudo nvidia-smi -pm 1
+
+<span class="comment"># Set power limit (450W for 4090)</span>
+sudo nvidia-smi -pl 450
+
+<span class="comment"># Lock GPU clocks for consistency</span>
+sudo nvidia-smi -lgc 2500
+
+<span class="comment"># Apply settings on boot</span>
+sudo nvidia-smi -pm 1
+sudo nvidia-smi -pl 450</code></pre>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🖥️ System Optimization</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Disable CPU frequency scaling</span>
+sudo apt install cpufrequtils
+sudo systemctl enable cpufrequtils
+echo 'GOVERNOR="performance"' | sudo tee /etc/default/cpufrequtils
+
+<span class="comment"># Increase file descriptor limits</span>
+echo "* soft nofile 65536" | sudo tee -a /etc/security/limits.conf
+echo "* hard nofile 65536" | sudo tee -a /etc/security/limits.conf
+
+<span class="comment"># Optimize network settings</span>
+sudo sysctl -w net.core.rmem_max=134217728
+sudo sysctl -w net.core.wmem_max=134217728
+sudo sysctl -w net.ipv4.tcp_rmem="4096 87380 134217728"
+sudo sysctl -w net.ipv4.tcp_wmem="4096 65536 134217728"</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-success">
+                <span class="alert-icon">💰</span>
+                <div class="alert-content">
+                    <h4>Earnings Maximization Strategies</h4>
+                    <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                        <li><strong>Subnet Selection:</strong> Start with newer subnets (SN 50+) for learning, migrate to high-emission subnets once optimized</li>
+                        <li><strong>Response Latency:</strong> Optimize model loading with RAM caching and use quantized models (INT8/FP16) for faster inference</li>
+                        <li><strong>Uptime:</strong> Use UPS, redundant internet, and PM2 auto-restart to maintain 99%+ availability</li>
+                        <li><strong>Registration Timing:</strong> Monitor <span class="inline-code">btcli subnet lock_cost</span> and register during low-cost periods</li>
+                        <li><strong>Software Updates:</strong> Always run latest versions with <span class="inline-code">--auto_update yes</span></li>
+                        <li><strong>Diversification:</strong> Run multiple hotkeys on different subnets if resources allow</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📈 Expected Performance & ROI</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Phase</th>
+                                <th>Timeline</th>
+                                <th>Expected Earnings</th>
+                                <th>Focus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Learning</strong></td>
+                                <td>Month 1-2</td>
+                                <td>$0-5/day</td>
+                                <td>Understanding system, optimization</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Optimization</strong></td>
+                                <td>Month 2-3</td>
+                                <td>$5-20/day</td>
+                                <td>Tuning performance, subnet selection</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Production</strong></td>
+                                <td>Month 3+</td>
+                                <td>$20-100/day</td>
+                                <td>Competing on established subnets</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-warning" style="margin-top: 1.5rem;">
+                    <span class="alert-icon">⚠️</span>
+                    <div class="alert-content">
+                        <h4>Important Reality Check</h4>
+                        <p>Earnings are highly variable and depend on TAO price, subnet emissions, and competition. Professional miners use A100/H100 datacenter GPUs. Your 4090 is high-end consumer hardware—expect to compete aggressively and optimize continuously.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security -->
+        <section>
+            <div class="section-header">
+                <h2><span class="section-icon">🔒</span> Security & Maintenance</h2>
+                <p>Protect your investment and ensure continuous operation.</p>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <h3>🛡️ Security Checklist</h3>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Configure firewall</span>
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp      <span class="comment"># SSH</span>
+sudo ufw allow 30333/tcp   <span class="comment"># Subtensor P2P</span>
+sudo ufw allow 8091/tcp    <span class="comment"># Miner port</span>
+sudo ufw enable
+
+<span class="comment"># Secure SSH</span>
+sudo nano /etc/ssh/sshd_config
+<span class="comment"># Set: PermitRootLogin no</span>
+<span class="comment"># Set: PasswordAuthentication no</span>
+<span class="comment"># Use SSH keys only!</span>
+
+<span class="comment"># Keep system updated</span>
+sudo apt update && sudo apt upgrade -y</code></pre>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>💾 Backup Strategy</h3>
+                    <ul class="checklist">
+                        <li><strong>Coldkey Mnemonic:</strong> Store offline in multiple physical locations</li>
+                        <li><strong>Hotkey Mnemonic:</strong> Backup securely (less critical)</li>
+                        <li><strong>Configuration Files:</strong> Backup .env files and PM2 configs</li>
+                        <li><strong>Model Checkpoints:</strong> External storage for training data</li>
+                        <li><strong>System Image:</strong> Create OS snapshot after setup</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🆘 Troubleshooting Common Issues</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Issue</th>
+                                <th>Symptom</th>
+                                <th>Solution</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Out of Memory</td>
+                                <td>CUDA OOM errors</td>
+                                <td>Reduce batch size, enable gradient checkpointing, switch subnet</td>
+                            </tr>
+                            <tr>
+                                <td>Low Validator Scores</td>
+                                <td>Poor ranking</td>
+                                <td>Check latency, improve model quality, ensure 24/7 uptime</td>
+                            </tr>
+                            <tr>
+                                <td>Registration Fails</td>
+                                <td>Insufficient balance</td>
+                                <td>Acquire more TAO, check lock_cost timing</td>
+                            </tr>
+                            <tr>
+                                <td>Connection Timeouts</td>
+                                <td>Network errors</td>
+                                <td>Verify firewall rules, check subtensor sync</td>
+                            </tr>
+                            <tr>
+                                <td>High Temperature</td>
+                                <td>Thermal throttling</td>
+                                <td>Improve airflow, undervolt GPU, reduce power limit</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section>
+            <div class="section-header">
+                <h2><span class="section-icon">⚡</span> Quick Start Commands</h2>
+                <p>Copy-paste ready commands for rapid deployment.</p>
+            </div>
+
+            <div class="card">
+                <h3>One-Line Setup Script</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-label">bash</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="comment"># Complete setup automation (run as root)</span>
+<span class="keyword">curl</span> -fsSL https://raw.githubusercontent.com/example/bittensor-setup/main/install.sh | <span class="keyword">bash</span>
+
+<span class="comment"># Or manual step-by-step:</span>
+<span class="comment"># 1. Update system</span>
+sudo apt update && sudo apt upgrade -y
+
+<span class="comment"># 2. Install Bittensor</span>
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/opentensor/bittensor/master/scripts/install.sh)"
+
+<span class="comment"># 3. Create wallets</span>
+btcli w new_coldkey --wallet.name miner
+cd ~/ && python3 -m venv bittensor && source bittensor/bin/activate
+
+<span class="comment"># 4. Install PM2</span>
+sudo npm install -g pm2</code></pre>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Daily Operations</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Check miner status</span>
+pm2 status
+
+<span class="comment"># View earnings</span>
+btcli wallet overview --wallet.name miner
+
+<span class="comment"># Monitor GPU</span>
+nvidia-smi
+
+<span class="comment"># Check logs</span>
+pm2 logs --lines 50</code></pre>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Emergency Commands</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Restart miner</span>
+pm2 restart all
+
+<span class="comment"># Kill stuck processes</span>
+pm2 delete all
+
+<span class="comment"># Reset GPU</span>
+sudo nvidia-smi --gpu-reset
+
+<span class="comment"># Check system resources</span>
+htop</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <h3>Ready to Mine?</h3>
+            <p>Join the decentralized AI revolution. Your RTX 4090 is your ticket to participating in the future of machine learning infrastructure.</p>
+
+            <div class="footer-links">
+                <a href="https://bittensor.com" target="_blank">Official Website</a>
+                <a href="https://discord.gg/bittensor" target="_blank">Discord Community</a>
+                <a href="https://taostats.io" target="_blank">TAO Stats</a>
+                <a href="https://github.com/opentensor" target="_blank">GitHub</a>
+            </div>
+
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 2rem;">
+                This guide is for educational purposes. Always verify commands and backup your wallets. <br>
+                Bittensor mining involves financial risk—start small and scale gradually.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Progress bar
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+        };
+
+        // Tab functionality
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Copy code functionality
+        function copyCode(btn) {
+            const codeBlock = btn.closest('.code-block').querySelector('pre');
+            const code = codeBlock.textContent;
+
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = 'var(--success)';
+                btn.style.color = 'white';
+                btn.style.borderColor = 'var(--success)';
+
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                    btn.style.color = '';
+                    btn.style.borderColor = '';
+                }, 2000);
+            });
+        }
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Mobile menu toggle
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            const navLinks = document.querySelector('.nav-links');
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards
+        document.querySelectorAll('.card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
+        <!-- OS Setup Section -->
+        <section id="setup">
+            <div class="section-header">
+                <h2><span class="section-icon">🐧</span> Operating System Setup</h2>
+                <p>Linux is mandatory for Bittensor. Windows is not supported. Follow these steps for Ubuntu 22.04 LTS installation.</p>
+            </div>
+
+            <div class="alert alert-danger">
+                <span class="alert-icon">🚫</span>
+                <div class="alert-content">
+                    <h4>Windows Not Supported</h4>
+                    <p>Bittensor requires Linux for proper operation. Do not attempt to mine on Windows as you will encounter compatibility issues with subnets and validators.</p>
+                </div>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <h3>System Updates & Dependencies</h3>
+                    <p>Update your system and install essential build tools:</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Update system packages</span>
+sudo apt update && sudo apt upgrade -y
+
+<span class="comment"># Install essential build tools and dependencies</span>
+sudo apt install -y build-essential git curl wget tmux htop nvtop     python3-pip python3-venv python3-dev libssl-dev pkg-config     cmake clang net-tools unzip
+
+<span class="comment"># Install additional system utilities</span>
+sudo apt install -y software-properties-common apt-transport-https ca-certificates gnupg lsb-release</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>NVIDIA Driver Installation</h3>
+                    <p>Install the latest NVIDIA drivers and CUDA toolkit for your RTX 4090:</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Install kernel headers</span>
+sudo apt install -y linux-headers-$(uname -r)
+
+<span class="comment"># Add NVIDIA package repositories</span>
+distribution=$(. /etc/os-release;echo $ID$VERSION_ID | sed -e 's/\.//g')
+wget https://developer.download.nvidia.com/compute/cuda/repos/$distribution/x86_64/cuda-keyring_1.0-1_all.deb
+sudo dpkg -i cuda-keyring_1.0-1_all.deb
+sudo apt update
+
+<span class="comment"># Install CUDA drivers</span>
+sudo apt install -y cuda-drivers
+
+<span class="comment"># Reboot system</span>
+sudo reboot
+
+<span class="comment"># Verify installation after reboot</span>
+nvidia-smi</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Docker Installation</h3>
+                    <p>Docker is required for running many Bittensor subnets:</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Add Docker's official GPG key</span>
+sudo apt install -y ca-certificates gnupg
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+
+<span class="comment"># Add Docker repository</span>
+echo "deb [arch="$(dpkg --print-architecture)" signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu   "$(. /etc/os-release && echo "$VERSION_CODENAME")" stable" |   sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+<span class="comment"># Install Docker Engine</span>
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+<span class="comment"># Add user to docker group</span>
+sudo usermod -aG docker $USER
+newgrp docker
+
+<span class="comment"># Verify installation</span>
+docker run hello-world</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bittensor Installation -->
+        <section>
+            <div class="section-header">
+                <h2><span class="section-icon">🔗</span> Bittensor Core Installation</h2>
+                <p>Install the Bittensor CLI and set up your wallet infrastructure.</p>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <h3>Install Bittensor CLI</h3>
+                    <p>Use the official installation script:</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Official Bittensor installation</span>
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/opentensor/bittensor/master/scripts/install.sh)"
+
+<span class="comment"># Verify installation</span>
+btcli --help
+
+<span class="comment"># Install PM2 for process management</span>
+sudo npm install -g pm2</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Wallet Setup</h3>
+                    <p>Create your coldkey (funds storage) and hotkey (mining operations):</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Create coldkey - stores your TAO funds securely</span>
+btcli w new_coldkey --wallet.name miner-coldkey
+
+<span class="comment"># Create hotkey - used for active mining operations</span>
+btcli w new_hotkey --wallet.name miner-coldkey --wallet.hotkey miner-hotkey-1
+
+<span class="comment"># List wallets to verify</span>
+btcli w list</code></pre>
+                    </div>
+
+                    <div class="alert alert-danger">
+                        <span class="alert-icon">🔐</span>
+                        <div class="alert-content">
+                            <h4>Critical Security Warning</h4>
+                            <p><strong>Backup your mnemonic phrases immediately!</strong> Store them offline in multiple secure locations. Without these recovery phrases, you cannot restore your wallet or access your funds. Never share your mnemonics with anyone.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Subtensor Node Setup (Recommended)</h3>
+                    <p>Running a local subtensor node improves reliability and performance:</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Clone subtensor repository</span>
+git clone https://github.com/opentensor/subtensor.git
+cd subtensor
+
+<span class="comment"># Run lite node on mainnet (recommended for miners)</span>
+sudo ./scripts/run/subtensor.sh -e docker --network mainnet --node-type lite
+
+<span class="comment"># Verify node is running</span>
+docker ps
+
+<span class="comment"># Check sync status</span>
+curl -H "Content-Type: application/json" -d '{"id":1, "jsonrpc":"2.0", "method": "system_health", "params":[]}' http://localhost:9944</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Subnet Selection -->
+        <section id="subnets">
+            <div class="section-header">
+                <h2><span class="section-icon">🌐</span> Subnet Selection Strategy</h2>
+                <p>Choose the right subnet for your RTX 4090 to maximize earnings and competitiveness.</p>
+            </div>
+
+            <div class="card-grid">
+                <div class="card" style="border-color: var(--success);">
+                    <h3>🚀 SN 51 (Celium)</h3>
+                    <p><strong>GPU Marketplace</strong></p>
+                    <ul class="checklist">
+                        <li>24GB+ VRAM required</li>
+                        <li>Rent out GPU compute</li>
+                        <li>$1M+ revenue in 5 months</li>
+                        <li>Perfect for 4090 owners</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--primary);">
+                    <h3>🧠 SN 19</h3>
+                    <p><strong>LLM Inference</strong></p>
+                    <ul class="checklist">
+                        <li>24GB+ VRAM optimal</li>
+                        <li>Fast inference scoring</li>
+                        <li>High validator activity</li>
+                        <li>Established subnet</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--secondary);">
+                    <h3>⚡ SN 64 (Chutes)</h3>
+                    <p><strong>General Inference</strong></p>
+                    <ul class="checklist">
+                        <li>16GB+ VRAM</li>
+                        <li>12M+ tokens daily</li>
+                        <li>Diverse model support</li>
+                        <li>Growing ecosystem</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent);">
+                    <h3>🎬 SN 99 (Neza)</h3>
+                    <p><strong>Video Generation</strong></p>
+                    <ul class="checklist">
+                        <li>24GB for 480p video</li>
+                        <li>4090 = entry-level</li>
+                        <li>High compute demand</li>
+                        <li>Future growth potential</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subnet</th>
+                            <th>Focus</th>
+                            <th>VRAM Requirement</th>
+                            <th>Competition Level</th>
+                            <th>Best For</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>SN 1</strong></td>
+                            <td>Text Generation</td>
+                            <td>16GB+</td>
+                            <td>Very High</td>
+                            <td>Experienced miners</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SN 5</strong></td>
+                            <td>Image Generation</td>
+                            <td>24GB+</td>
+                            <td>High</td>
+                            <td>Image model expertise</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SN 9</strong></td>
+                            <td>Pre-training</td>
+                            <td>24GB+</td>
+                            <td>High</td>
+                            <td>Training specialists</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SN 27</strong></td>
+                            <td>Compute/Hashing</td>
+                            <td>8GB+</td>
+                            <td>Medium</td>
+                            <td>General compute</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SN 51</strong></td>
+                            <td>GPU Marketplace</td>
+                            <td>24GB+</td>
+                            <td>Medium</td>
+                            <td>4090 owners</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="alert alert-info">
+                <span class="alert-icon">💡</span>
+                <div class="alert-content">
+                    <h4>Selection Strategy</h4>
+                    <p><strong>New miners:</strong> Start with newer subnets (SN 50+) to learn the system with less competition. <strong>Experienced miners:</strong> Target established subnets (SN 1, 4, 9) for higher emissions but expect fierce competition from optimized operations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mining Setup -->
+        <section>
+            <div class="section-header">
+                <h2><span class="section-icon">⛏️</span> Mining Setup Example</h2>
+                <p>Complete setup guide for Subnet 27 (Compute) as an example. Process is similar for other subnets.</p>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <h3>Clone Subnet Repository</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Clone subnet-specific code</span>
+git clone https://github.com/neuralinternet/compute-subnet.git
+cd compute-subnet
+
+<span class="comment"># Setup Python virtual environment</span>
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -e .
+
+<span class="comment"># Install PyTorch with CUDA support</span>
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+pip install bittensor</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Register on Subnet</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Check current registration cost</span>
+btcli subnet lock_cost --netuid 27
+
+<span class="comment"># Register your hotkey (requires TAO for fees)</span>
+btcli subnet register \
+    --netuid 27 \
+    --wallet.name miner-coldkey \
+    --wallet.hotkey miner-hotkey-1 \
+    --subtensor.network finney
+
+<span class="comment"># Verify registration status</span>
+btcli wallet overview --wallet.name miner-coldkey --netuid 27</code></pre>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <span class="alert-icon">💰</span>
+                        <div class="alert-content">
+                            <h4>Registration Costs</h4>
+                            <p>Registration requires TAO tokens for the lock cost plus transaction fees. Monitor <span class="inline-code">btcli subnet lock_cost</span> to find optimal registration times when costs are lower.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Configure Environment</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Create environment configuration file</span>
+cat > .env << EOF
+WALLET_NAME=miner-coldkey
+HOTKEY_NAME=miner-hotkey-1
+NETUID=27
+SUBTENSOR_NETWORK=finney
+AXON_PORT=8091
+LOG_LEVEL=debug
+AUTO_UPDATE=true
+EOF
+
+<span class="comment"># Load environment variables</span>
+source .env</code></pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Start Mining with PM2</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Start miner process with PM2 for auto-restart</span>
+pm2 start neurons/miner.py \
+    --name SN27-Miner \
+    --interpreter python3 \
+    -- \
+    --netuid 27 \
+    --subtensor.network finney \
+    --wallet.name miner-coldkey \
+    --wallet.hotkey miner-hotkey-1 \
+    --axon.port 8091 \
+    --logging.debug \
+    --miner.blacklist.force_validator_permit \
+    --auto_update yes
+
+<span class="comment"># Save PM2 configuration</span>
+pm2 save
+
+<span class="comment"># Setup PM2 to start on boot</span>
+pm2 startup
+
+<span class="comment"># Monitor miner status</span>
+pm2 status
+pm2 logs SN27-Miner --lines 100</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monitoring -->
+        <section id="monitoring">
+            <div class="section-header">
+                <h2><span class="section-icon">📊</span> Monitoring & Management</h2>
+                <p>Comprehensive monitoring stack to track performance, health, and earnings.</p>
+            </div>
+
+            <div class="tabs">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="showTab('pm2')">PM2 Process</button>
+                    <button class="tab-btn" onclick="showTab('nvidia')">NVIDIA GPU</button>
+                    <button class="tab-btn" onclick="showTab('prometheus')">Prometheus/Grafana</button>
+                    <button class="tab-btn" onclick="showTab('custom')">Custom Scripts</button>
+                </div>
+
+                <div id="pm2" class="tab-content active">
+                    <div class="card">
+                        <h3>PM2 Process Management</h3>
+                        <p>PM2 is essential for keeping your miner running 24/7 with automatic restarts.</p>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-label">bash</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <pre><code><span class="comment"># View all processes</span>
+pm2 status
+
+<span class="comment"># View logs in real-time</span>
+pm2 logs SN27-Miner --lines 100 --follow
+
+<span class="comment"># Monitor resource usage</span>
+pm2 monit
+
+<span class="comment"># Restart miner</span>
+pm2 restart SN27-Miner
+
+<span class="comment"># Stop miner</span>
+pm2 stop SN27-Miner
+
+<span class="comment"># Delete process</span>
+pm2 delete SN27-Miner</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nvidia" class="tab-content">
+                    <div class="card">
+                        <h3>GPU Monitoring Tools</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-label">bash</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <pre><code><span class="comment"># Basic GPU monitoring</span>
+nvidia-smi
+
+<span class="comment"># Continuous monitoring (1-second refresh)</span>
+watch -n 1 nvidia-smi
+
+<span class="comment"># Install nvtop for better visualization</span>
+sudo apt install nvtop
+nvtop
+
+<span class="comment"># Query specific metrics</span>
+nvidia-smi --query-gpu=name,temperature.gpu,power.draw,utilization.gpu,memory.used --format=csv,noheader
+
+<span class="comment"># Enable persistence mode (reduces latency)</span>
+sudo nvidia-smi -pm 1</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="prometheus" class="tab-content">
+                    <div class="card">
+                        <h3>Prometheus + Grafana Setup</h3>
+                        <p>Professional monitoring dashboard for long-term metrics and alerting.</p>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-label">bash</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <pre><code><span class="comment"># Install Prometheus</span>
+sudo apt install prometheus prometheus-node-exporter
+
+<span class="comment"># Configure Prometheus</span>
+sudo nano /etc/prometheus/prometheus.yml
+
+<span class="comment"># Add scrape configuration:</span>
+<span class="string">scrape_configs:</span>
+  <span class="string">- job_name: 'bittensor-node'</span>
+    <span class="string">static_configs:</span>
+      <span class="string">- targets: ['localhost:9100']</span>
+  <span class="string">- job_name: 'nvidia-gpu'</span>
+    <span class="string">static_configs:</span>
+      <span class="string">- targets: ['localhost:9445']</span>
+
+<span class="comment"># Install Grafana</span>
+sudo apt-get install -y software-properties-common
+sudo add-apt-repository "deb https://packages.grafana.com/oss/deb stable main"
+wget -q -O - https://packages.grafana.com/gpg.key | sudo apt-key add -
+sudo apt-get update
+sudo apt-get install grafana
+
+<span class="comment"># Enable and start services</span>
+sudo systemctl enable grafana-server
+sudo systemctl start grafana-server
+
+<span class="comment"># Access Grafana at http://your-ip:3000 (admin/admin)</span></code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="custom" class="tab-content">
+                    <div class="card">
+                        <h3>Custom Monitoring Script</h3>
+
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-label">bash</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <pre><code><span class="comment">#!/bin/bash</span>
+<span class="comment"># Create monitoring script</span>
+cat > monitor_miner.sh << 'EOF'
+#!/bin/bash
+while true; do
+    clear
+    echo "=== Bittensor Miner Status ==="
+    echo "Date: $(date)"
+    echo ""
+    echo "GPU Status:"
+    nvidia-smi --query-gpu=name,temperature.gpu,power.draw,utilization.gpu,memory.used --format=csv,noheader
+    echo ""
+    echo "PM2 Processes:"
+    pm2 status
+    echo ""
+    echo "Recent Logs:"
+    pm2 logs --lines 5 --nostream
+    echo ""
+    echo "Wallet Overview:"
+    btcli wallet overview --wallet.name miner-coldkey --netuid 27 2>/dev/null | tail -5
+    sleep 10
+done
+EOF
+
+chmod +x monitor_miner.sh
+./monitor_miner.sh</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Key Metrics to Monitor</h3>
+                <div class="card-grid">
+                    <div>
+                        <h4 style="color: var(--success);">✓ Healthy Indicators</h4>
+                        <ul class="checklist">
+                            <li>GPU Utilization: 80-100%</li>
+                            <li>Temperature: &lt; 83°C</li>
+                            <li>Response Time: &lt; 500ms</li>
+                            <li>Uptime: 99%+</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--danger);">⚠️ Warning Signs</h4>
+                        <ul class="checklist">
+                            <li>VRAM OOM errors</li>
+                            <li>Thermal throttling</li>
+                            <li>Connection timeouts</li>
+                            <li>Declining validator scores</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
