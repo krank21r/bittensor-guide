@@ -407,6 +407,8 @@
             font-size: 0.9rem;
             line-height: 1.6;
             color: #e6edf3;
+            white-space: pre;
+            word-break: normal;
         }
 
         code {
@@ -704,13 +706,45 @@
             color: var(--primary);
         }
 
-        /* Responsive */
+        /* Responsive - Tablets */
         @media (max-width: 768px) {
             .hero h1 {
                 font-size: 2.5rem;
             }
 
+            .hero {
+                padding: 4rem 1.25rem 3rem;
+            }
+
             .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(15, 23, 42, 0.98);
+                backdrop-filter: blur(10px);
+                flex-direction: column;
+                gap: 0;
+                padding: 0.5rem 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-links li {
+                width: 100%;
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 0.875rem 2rem;
+                font-size: 1rem;
+            }
+
+            .nav-links a::after {
                 display: none;
             }
 
@@ -720,6 +754,11 @@
 
             .card-grid {
                 grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+
+            .card {
+                padding: 1.25rem;
             }
 
             .step {
@@ -736,6 +775,204 @@
                 font-size: 1.75rem;
                 flex-direction: column;
                 gap: 0.5rem;
+            }
+
+            .section-header p {
+                font-size: 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .gpu-showcase {
+                padding: 1.5rem;
+                margin: 1.5rem 0;
+            }
+
+            .gpu-visual {
+                font-size: 4rem;
+            }
+
+            .gpu-specs {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .spec-item {
+                padding: 0.75rem;
+            }
+
+            .spec-value {
+                font-size: 1.25rem;
+            }
+
+            .code-block {
+                margin: 1rem 0;
+                border-radius: 8px;
+            }
+
+            pre {
+                padding: 1rem;
+                font-size: 0.8rem;
+            }
+
+            .code-label {
+                font-size: 0.75rem;
+            }
+
+            .copy-btn {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.75rem;
+            }
+
+            .tab-buttons {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .tab-buttons::-webkit-scrollbar {
+                display: none;
+            }
+
+            .tab-btn {
+                padding: 0.625rem 1rem;
+                font-size: 0.875rem;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .alert {
+                padding: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .hero-badges {
+                gap: 0.5rem;
+            }
+
+            .badge {
+                font-size: 0.75rem;
+                padding: 0.375rem 0.75rem;
+            }
+
+            .table-container {
+                margin: 1rem 0;
+            }
+
+            th, td {
+                padding: 0.75rem;
+                font-size: 0.875rem;
+            }
+
+            .checklist li {
+                font-size: 0.9rem;
+            }
+
+            footer {
+                padding: 2rem 1rem;
+            }
+
+            .footer-links {
+                gap: 1rem;
+            }
+        }
+
+        /* Responsive - Small phones */
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .hero {
+                padding: 3rem 1rem 2rem;
+            }
+
+            .logo {
+                font-size: 1.25rem;
+            }
+
+            .section-header h2 {
+                font-size: 1.35rem;
+            }
+
+            .card h3 {
+                font-size: 1.15rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .gpu-showcase {
+                padding: 1rem;
+            }
+
+            .gpu-visual {
+                font-size: 3rem;
+            }
+
+            .gpu-specs {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.5rem;
+            }
+
+            .spec-value {
+                font-size: 1.1rem;
+            }
+
+            .spec-label {
+                font-size: 0.75rem;
+            }
+
+            pre {
+                padding: 0.75rem;
+                font-size: 0.75rem;
+            }
+
+            th, td {
+                padding: 0.5rem;
+                font-size: 0.8rem;
+            }
+
+            .step h3 {
+                font-size: 1.15rem;
+            }
+
+            .step {
+                padding-left: 2.5rem;
+            }
+
+            .step::before {
+                width: 1.75rem;
+                height: 1.75rem;
+                font-size: 0.8rem;
+            }
+
+            .alert {
+                padding: 0.75rem;
+                font-size: 0.85rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .alert-icon {
+                font-size: 1.25rem;
+            }
+
+            .hero-badges {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-container {
+                padding: 0 1rem;
             }
         }
 
@@ -1308,7 +1545,14 @@ htop</code></pre>
         // Mobile menu toggle
         document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
             const navLinks = document.querySelector('.nav-links');
-            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            navLinks.classList.toggle('open');
+        });
+
+        // Close mobile menu when a link is clicked
+        document.querySelectorAll('.nav-links a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                document.querySelector('.nav-links').classList.remove('open');
+            });
         });
 
         // Add animation on scroll
